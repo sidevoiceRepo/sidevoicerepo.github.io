@@ -77,8 +77,11 @@ def load_config() -> dict:
         except json.JSONDecodeError as e:
             sys.exit(f"config.json 不是合法 JSON：{e}")
         cfg["repo"].update(user.get("repo", {}))
-        cfg["featured"] = user.get("featured", [])
-        cfg["icons"] = user.get("icons", {})
+        # 其余键（featured / icons / activation / disclaimer / ...）整段透传，
+        # 新增声明类内容不用再回来改这里
+        for k, v in user.items():
+            if k != "repo":
+                cfg[k] = v
     return cfg
 
 
@@ -365,8 +368,55 @@ def render_index(entries: list[dict], cfg: dict, base: str) -> None:
                  '把 .deb 放进 <code>debs/</code> 并推送到 main，这里会自动出现。</p>\n      ')
 
     html = html[:m.start(2)] + block + html[m.end(2):]
+
+    # 声明与激活步骤同样由 config.json 驱动，改文案只改一处
+    html = _inject_block(html, "LEGAL", _render_legal(cfg))
+    html = _inject_block(html, "ACTIVATION", _render_activation(cfg))
+
     (SITE / "index.html").write_text(html, "utf-8")
     print(f"  index.html：注入 {len(entries)} 个插件")
+
+
+def _inject_block(html: str, name: str, content: str) -> str:
+    """替换 <!-- NAME_START --> 与 <!-- NAME_END --> 之间的内容。"""
+    if not content:
+        return html
+    pat = re.compile(rf"(<!-- {name}_START -->)(.*?)(<!-- {name}_END -->)", re.S)
+    m = pat.search(html)
+    if not m:
+        print(f"  index.html：没有找到 {name} 标记，跳过注入")
+        return html
+    return html[:m.start(2)] + "\n      " + content + "\n      " + html[m.end(2):]
+
+
+def _render_legal(cfg: dict) -> str:
+    d = cfg.get("disclaimer") or {}
+    items = d.get("items") or []
+    if not items:
+        return ""
+    lis = "\n".join(f"        <li>{_esc(t)}</li>" for t in items)
+    note = d.get("note", "")
+    note_html = f'\n      <p class="legal-note">{_esc(note)}</p>' if note else ""
+    return f'<ol class="legal-list">\n{lis}\n      </ol>{note_html}'
+
+
+def _render_activation(cfg: dict) -> str:
+    a = cfg.get("activation") or {}
+    steps = a.get("steps") or []
+    parts = []
+    if steps:
+        lis = "\n".join(f"        <li>{_esc(t)}</li>" for t in steps)
+        parts.append(f'<ol class="steps">\n{lis}\n      </ol>')
+    note = a.get("note", "")
+    if note:
+        parts.append(f'<p class="hint">{_esc(note)}</p>')
+    url = a.get("purchase_url", "")
+    if url:
+        text = a.get("purchase_text") or "获取激活码"
+        parts.append(
+            f'<div class="actions"><a class="btn btn-primary" '
+            f'href="{_esc(url)}" rel="noopener">{_esc(text)}</a></div>')
+    return "\n      ".join(parts)
 
 
 def _esc(s: str) -> str:
@@ -402,6 +452,187 @@ def copy_static() -> list[Path]:
     return copied
 
 
+# ---------------------------------------------------------------- depiction 声明注入
+
+LEGAL_TAB = "使用红线"
+
+
+def inject_depiction_legal(cfg: dict) -> None:
+    """把 config.json 里的红线声明注入 depiction（Sileo 的插件详情页）。
+
+    depiction 本身是手写的 JSON，但声明类内容必须和仓库页面、README 保持同一份
+    来源，否则改了一处忘了另一处。这里在构建时统一追加：
+      1. 「详情」标签页顶部一条红色提示（一眼能看到）
+      2. 独立的「使用红线」标签页，逐条列出
+    """
+    d = cfg.get("disclaimer") or {}
+    items = d.get("items") or []
+    if not items:
+        return
+    title = d.get("title") or LEGAL_TAB
+    note = d.get("note", "")
+
+    for f in sorted((SITE / "depictions").glob("*.json")):
+        try:
+            doc = json.loads(f.read_text("utf-8"))
+        except json.JSONDecodeError as ex:
+            print(f"  depiction 声明注入：跳过 {f.name}（JSON 错误：{ex}）")
+            continue
+
+        tabs = doc.get("tabs")
+        if not isinstance(tabs, list) or not tabs:
+            print(f"  depiction 声明注入：跳过 {f.name}（没有 tabs）")
+            continue
+
+        # 已经注入过就先清掉，避免重复构建越叠越多
+        doc["tabs"] = [t for t in tabs if t.get("tabname") != LEGAL_TAB]
+        for t in doc["tabs"]:
+            views = t.get("views")
+            if isinstance(views, list):
+                t["views"] = [v for v in views
+                              if not (isinstance(v, dict) and v.get("_legal_banner"))]
+
+        # 1. 详情页顶部红色提示
+        first = doc["tabs"][0]
+        banner = {
+            "class": "DepictionLabelView",
+            "text": "⚠️ 使用红线：严禁用于冒充他人声音、伪造录音、诈骗、"
+                    "规避平台规则等违法违规用途。详见「使用红线」标签页。",
+            "textColor": "#B91C1C",
+            "fontWeight": "semibold",
+            "fontSize": 13,
+            "useMargins": True,
+            "_legal_banner": True,
+        }
+        fv = first.setdefault("views", [])
+        fv.insert(1 if fv else 0, banner)
+
+        # 2. 独立标签页
+        legal_views = [{
+            "class": "DepictionHeaderView",
+            "title": title,
+            "useBoldText": True,
+            "useBottomMargin": False,
+        }]
+        for it in items:
+            legal_views.append({
+                "class": "DepictionLabelView",
+                "text": it,
+                "textColor": "#B91C1C",
+                "fontSize": 14,
+                "useMargins": True,
+            })
+        if note:
+            legal_views.append({"class": "DepictionSeparatorView"})
+            legal_views.append({
+                "class": "DepictionMarkdownView",
+                "markdown": note,
+                "useSpacing": True,
+            })
+        doc["tabs"].append({
+            "tabname": LEGAL_TAB,
+            "class": "DepictionStackView",
+            "views": legal_views,
+        })
+
+        # 标记键只用于去重，不写进发布产物
+        for t in doc["tabs"]:
+            for v in t.get("views") or []:
+                if isinstance(v, dict):
+                    v.pop("_legal_banner", None)
+
+        f.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", "utf-8")
+        print(f"  depiction 声明注入：{f.name}（{len(items)} 条 + 「{LEGAL_TAB}」标签页）")
+
+
+ACTIVATION_TAB = "如何激活"
+
+
+def inject_depiction_activation(cfg: dict) -> None:
+    """把激活说明注入 depiction，内容同样来自 config.json。"""
+    a = cfg.get("activation") or {}
+    steps = a.get("steps") or []
+    if not steps:
+        return
+    note = a.get("note", "")
+    url = a.get("purchase_url", "")
+    btn_text = a.get("purchase_text") or "获取激活码"
+
+    for f in sorted((SITE / "depictions").glob("*.json")):
+        try:
+            doc = json.loads(f.read_text("utf-8"))
+        except json.JSONDecodeError:
+            continue
+        tabs = doc.get("tabs")
+        if not isinstance(tabs, list) or not tabs:
+            continue
+
+        # 同样的幂等处理：先摘掉上一次注入的标签页与提示条
+        doc["tabs"] = [t for t in tabs if t.get("tabname") != ACTIVATION_TAB]
+        for t in doc["tabs"]:
+            views = t.get("views")
+            if isinstance(views, list):
+                t["views"] = [v for v in views
+                              if not (isinstance(v, dict) and v.get("_activation_hint"))]
+
+        # 详情页一条低调的提示，紧跟红线提示条
+        hint = {
+            "class": "DepictionLabelView",
+            "text": "本插件需要激活码才能解锁完整功能，激活后永久绑定当前设备。"
+                    "详见「如何激活」标签页。",
+            "textColor": "#0D9488",
+            "fontSize": 13,
+            "useMargins": True,
+            "_activation_hint": True,
+        }
+        fv = doc["tabs"][0].setdefault("views", [])
+        fv.insert(2 if len(fv) > 1 else len(fv), hint)
+
+        views = [{
+            "class": "DepictionHeaderView",
+            "title": ACTIVATION_TAB,
+            "useBoldText": True,
+            "useBottomMargin": False,
+        }]
+        for i, t in enumerate(steps, 1):
+            views.append({
+                "class": "DepictionLabelView",
+                "text": f"{i}. {t}",
+                "fontSize": 14,
+                "useMargins": True,
+            })
+        if note:
+            views.append({"class": "DepictionSeparatorView"})
+            views.append({
+                "class": "DepictionMarkdownView",
+                "markdown": note,
+                "useSpacing": True,
+            })
+        if url:
+            views.append({
+                "class": "DepictionTableButtonView",
+                "title": btn_text,
+                "action": url,
+                "openExternal": True,
+                "tintColor": "#0D9488",
+                "yPadding": 8,
+            })
+
+        doc["tabs"].append({
+            "tabname": ACTIVATION_TAB,
+            "class": "DepictionStackView",
+            "views": views,
+        })
+
+        for t in doc["tabs"]:
+            for v in t.get("views") or []:
+                if isinstance(v, dict):
+                    v.pop("_activation_hint", None)
+
+        f.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", "utf-8")
+        print(f"  depiction 激活说明：{f.name}（{len(steps)} 步 + 「{ACTIVATION_TAB}」标签页）")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--base-url", default="",
@@ -433,6 +664,8 @@ def main() -> int:
     sign(cfg, hashed)
 
     write_featured(cfg, base, entries)
+    inject_depiction_legal(cfg)
+    inject_depiction_activation(cfg)
     render_index(entries, cfg, base)
 
     # 公钥在 sign() 里写入，这里补算后确保它也在 _site 里（不需要进 Release）

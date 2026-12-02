@@ -78,6 +78,41 @@ Sileo 刷新后会出现「更新」按钮。升级会覆盖旧文件，`/var/mo
 
 ---
 
+## 声明文案只改一处
+
+使用红线（严禁行为）和激活说明**只写在 `config.json` 里**，构建时自动分发到三个地方：
+
+| 位置 | 由谁注入 |
+|---|---|
+| 仓库落地页 `index.html` | `render_index()` → `_render_legal()` / `_render_activation()` |
+| 插件详情页 `depictions/*.json` | `inject_depiction_legal()` / `inject_depiction_activation()` |
+| `README.md` | **手写**，改 config 时需要同步 |
+
+`config.json` 里对应的两个键：
+
+```json
+"disclaimer": {
+  "title": "使用红线（严禁行为）",
+  "items": ["...", "..."],
+  "note": "如违反上述要求……"
+},
+"activation": {
+  "steps": ["...", "..."],
+  "note": "激活码一码一机……",
+  "purchase_url": "",
+  "purchase_text": "获取激活码"
+}
+```
+
+几点注意：
+
+- `items` 是数组，**加一条就多一条**，不需要数编号（页面自动生成 `<ol>`）。
+- 注入是幂等的：重复构建不会往 depiction 里叠重复的标签页，因为脚本按 `tabname` 和内部的 `_legal_banner` / `_activation_hint` 标记键先去重（标记键写进文件前会被剥掉，不会出现在产物里）。
+- `purchase_url` 留空就不渲染购买按钮。填了会同时出现在**落地页**和 **depiction 的「如何激活」页**（`DepictionTableButtonView`）。
+- `tools/check.py` 会校验 depiction 里是否真的有「使用红线」和「如何激活」两个标签页，漏了会 warn。
+
+---
+
 ## 签名
 
 源已用 GPG 签名，私钥存在仓库的 `GPG_PRIVATE_KEY` secret 里，构建时自动导入，客户端不会提示「未验证的源」。

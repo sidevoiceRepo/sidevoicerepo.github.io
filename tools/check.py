@@ -236,6 +236,21 @@ def check(site: Path) -> None:
             add(FAIL, f"depiction {f.name} 根 class 必须是 DepictionTabView", d.get("class", ""))
         if d.get("minVersion", "0") < "0.4":
             add(WARN, f"depiction {f.name} 的 minVersion 偏低", d.get("minVersion", ""))
+        # 声明类内容必须真的出现在插件详情页，不能只写在仓库首页
+        legal = [t for t in d.get("tabs", []) if t.get("tabname") == "使用红线"]
+        if not legal:
+            add(WARN, f"depiction {f.name} 没有「使用红线」标签页",
+                "使用者装了插件后只看得到这里")
+        else:
+            add(OK, f"depiction {f.name} 已带使用红线声明",
+                f"{len(legal[0].get('views', []))} 个视图")
+        act = [t for t in d.get("tabs", []) if t.get("tabname") == "如何激活"]
+        if not act:
+            add(WARN, f"depiction {f.name} 没有「如何激活」标签页",
+                "用户装了插件不知道卡密怎么用")
+        else:
+            add(OK, f"depiction {f.name} 已带激活说明",
+                f"{len(act[0].get('views', []))} 个视图")
         urls = []
         _collect_urls(d, urls)
         bad = [u for u in urls
