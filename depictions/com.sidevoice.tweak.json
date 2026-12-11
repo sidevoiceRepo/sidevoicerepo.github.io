@@ -15,7 +15,7 @@
         },
         {
           "class": "DepictionMarkdownView",
-          "markdown": "**SideVoice** 是一款为 iOS 15–16 越狱设备设计的系统级虚拟麦克风与屏幕回放插件。\n\n基于 **Rootless（无根）** 越狱环境，可在「人声+音乐混音」与「纯音频替换」之间实时切换，内置说话自动压低伴奏（Sidechain Ducking）与抗回声消除。\n\n同时提供低内存占用的后台屏幕环形缓存，通过全局悬浮球一键回看前几秒画面并保存到相册。",
+          "markdown": "**SideVoice** 是一款为 iOS 15–17 越狱设备设计的系统级虚拟麦克风与屏幕回放插件。\n\n基于 **Rootless / RootHide** 越狱环境，可在「人声+音乐混音」与「纯音频替换」之间实时切换，内置说话自动压低伴奏（Sidechain Ducking）与抗回声消除。\n\n同时提供低内存占用的后台屏幕环形缓存，通过全局悬浮球一键回看前几秒画面并保存到相册。",
           "useSpacing": true
         },
         {
@@ -40,12 +40,12 @@
         {
           "class": "DepictionTableTextView",
           "title": "架构",
-          "text": "iphoneos-arm64"
+          "text": "iphoneos-arm64 / iphoneos-arm64e (RootHide)"
         },
         {
           "class": "DepictionTableTextView",
           "title": "兼容系统",
-          "text": "iOS 15.0 – 16.6.1"
+          "text": "iOS 15.0 – 17.x"
         },
         {
           "class": "DepictionTableTextView",
