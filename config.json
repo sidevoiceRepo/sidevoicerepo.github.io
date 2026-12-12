@@ -5,9 +5,9 @@
     "suite": "stable",
     "version": "1.0",
     "codename": "ios",
-    "architectures": "iphoneos-arm64",
+    "architectures": "iphoneos-arm64 iphoneos-arm64e",
     "components": "main",
-    "description": "SideVoice 个人 iOS 越狱插件发布源（无根越狱）",
+    "description": "SideVoice 个人 iOS 15–17 越狱插件发布源（支持 Rootless / RootHide）",
     "author": "Quasar",
     "contact": "sidevoice@126.com"
   },
