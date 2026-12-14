@@ -35,7 +35,7 @@
         {
           "class": "DepictionTableTextView",
           "title": "版本",
-          "text": "1.0.0-192"
+          "text": "1.0.0-195"
         },
         {
           "class": "DepictionTableTextView",
@@ -70,6 +70,20 @@
       "tabname": "更新日志",
       "class": "DepictionStackView",
       "views": [
+        {
+          "class": "DepictionSubheaderView",
+          "title": "v1.0.0-195 (2026-12-14)",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "修复佩戴蓝牙（HFP/A2DP）/有线耳机时虚拟麦克风无效及无声问题：支持多路 HAL IOProc 与 Block 回调捕获、16kHz 蓝牙耳机优先网关保护、24/32-bit PCM 混音、`AllowBluetooth` 路由保留，并解决系统级与 App 侧双重混音。",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
         {
           "class": "DepictionSubheaderView",
           "title": "v1.0.0-192 (2026-12-12)",
