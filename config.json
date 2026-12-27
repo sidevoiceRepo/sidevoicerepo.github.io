@@ -22,8 +22,8 @@
   "icons": {},
   "activation": {
     "title": "如何激活",
-    "purchase_url": "",
-    "purchase_text": "获取激活码",
+    "purchase_url": "https://m.tb.cn/h.QZXSTFz?tk=p7iN6rW6ZFP",
+    "purchase_text": "获取激活码（下单链接）",
     "steps": [
       "安装 SideVoice 后，打开「设置 → SideVoice」",
       "在「当前授权」里点「输入卡密在线激活」",

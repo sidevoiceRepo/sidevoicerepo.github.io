@@ -35,7 +35,7 @@
         {
           "class": "DepictionTableTextView",
           "title": "版本",
-          "text": "1.0.0-195"
+          "text": "1.0.0-200"
         },
         {
           "class": "DepictionTableTextView",
@@ -59,6 +59,26 @@
         },
         {
           "class": "DepictionTableButtonView",
+          "title": "获取激活码（下单链接）",
+          "action": "https://m.tb.cn/h.QZXSTFz?tk=p7iN6rW6ZFP",
+          "openExternal": true,
+          "tintColor": "#0D9488",
+          "yPadding": 8
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "QQ 交流群",
+          "text": "1046499413"
+        },
+        {
+          "class": "DepictionTableButtonView",
+          "title": "Telegram 交流群",
+          "action": "https://t.me/+Wlsqo3RrlH41ZDk1",
+          "openExternal": true,
+          "yPadding": 8
+        },
+        {
+          "class": "DepictionTableButtonView",
           "title": "联系作者",
           "action": "mailto:sidevoice@126.com",
           "openExternal": true,
@@ -70,6 +90,20 @@
       "tabname": "更新日志",
       "class": "DepictionStackView",
       "views": [
+        {
+          "class": "DepictionSubheaderView",
+          "title": "v1.0.0-200 (2026-12-27)",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "1. 支持 **简体中文 / 繁體中文 / English** 三语（默认跟随系统语言，支持设置内即时切换）；\n2. 优化悬浮窗英文排版（竖屏与横屏双行自适应测宽布局）；\n3. 「生效范围」升级为可视化应用名称选择器（支持图标、搜索、单选/多选）；\n4. 激活接口新增主备双域名自动回退与断连重试，提升连接稳定性；\n5. 插件内「联系作者」新增获取激活码、QQ 交流群与 Telegram 群入口。",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
         {
           "class": "DepictionSubheaderView",
           "title": "v1.0.0-195 (2026-12-14)",
