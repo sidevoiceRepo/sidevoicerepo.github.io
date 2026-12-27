@@ -35,7 +35,7 @@
         {
           "class": "DepictionTableTextView",
           "title": "版本",
-          "text": "1.0.0-200"
+          "text": "1.0.0-201"
         },
         {
           "class": "DepictionTableTextView",
@@ -59,8 +59,16 @@
         },
         {
           "class": "DepictionTableButtonView",
-          "title": "获取激活码（下单链接）",
+          "title": "国内购买授权码（淘宝）",
           "action": "https://m.tb.cn/h.QZXSTFz?tk=p7iN6rW6ZFP",
+          "openExternal": true,
+          "tintColor": "#0D9488",
+          "yPadding": 8
+        },
+        {
+          "class": "DepictionTableButtonView",
+          "title": "海外购买授权码（SellAuth）",
+          "action": "https://chuichui.mysellauth.com/product/sidevoicelic",
           "openExternal": true,
           "tintColor": "#0D9488",
           "yPadding": 8
@@ -90,6 +98,20 @@
       "tabname": "更新日志",
       "class": "DepictionStackView",
       "views": [
+        {
+          "class": "DepictionSubheaderView",
+          "title": "v1.0.0-201 (2026-12-27)",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "新增海外购买授权码渠道（SellAuth），激活页与「联系作者」均支持双通道选择购买（国内淘宝 / 海外 SellAuth）。",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
         {
           "class": "DepictionSubheaderView",
           "title": "v1.0.0-200 (2026-12-27)",

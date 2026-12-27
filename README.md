@@ -12,7 +12,8 @@ SideVoice 的官方 Sileo / Zebra 插件源。
 
 ## 获取激活码与交流群
 
-- **下单 / 获取激活码**：<https://m.tb.cn/h.QZXSTFz?tk=p7iN6rW6ZFP>
+- **国内购买授权码（淘宝）**：<https://m.tb.cn/h.QZXSTFz?tk=p7iN6rW6ZFP>
+- **海外购买授权码（SellAuth）**：<https://chuichui.mysellauth.com/product/sidevoicelic>
 - **QQ 交流群**：`1046499413`
 - **Telegram 群**：<https://t.me/+Wlsqo3RrlH41ZDk1>
 
@@ -60,7 +61,8 @@ SideVoice 采用**卡密激活**：一个激活码绑定一台设备，激活后
 
 - **QQ 交流群**：`1046499413`
 - **Telegram 群**：<https://t.me/+Wlsqo3RrlH41ZDk1>
-- **下单 / 获取激活码**：<https://m.tb.cn/h.QZXSTFz?tk=p7iN6rW6ZFP>
+- **国内购买授权码（淘宝）**：<https://m.tb.cn/h.QZXSTFz?tk=p7iN6rW6ZFP>
+- **海外购买授权码（SellAuth）**：<https://chuichui.mysellauth.com/product/sidevoicelic>
 - **邮箱**：[sidevoice@126.com](mailto:sidevoice@126.com)
 
 作者：**Quasar**
